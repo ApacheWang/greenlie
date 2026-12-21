@@ -16,7 +16,9 @@ _LOG_LINE_RE = re.compile(
 _SKIP_PREFIX_RE = re.compile(
     r"^\s*(?:import\b|export\s+type\b|type\s+\w+\s*=|package\b|use\b|extern\s+crate\b)"
 )
-_PY_LOG_FUNCS = frozenset({"print", "debug", "info", "warning", "warn", "error", "exception", "critical"})
+_PY_LOG_FUNCS = frozenset(
+    {"print", "debug", "info", "warning", "warn", "error", "exception", "critical"}
+)
 
 
 def _line_starts(source_bytes: bytes) -> list[int]:
@@ -85,7 +87,11 @@ def _collect_py_skip_nodes(tree: ast.AST) -> set[int]:
 
 def _is_main_guard(node: ast.If) -> bool:
     test = node.test
-    if isinstance(test, ast.Compare) and isinstance(test.left, ast.Name) and test.left.id == "__name__":
+    if (
+        isinstance(test, ast.Compare)
+        and isinstance(test.left, ast.Name)
+        and test.left.id == "__name__"
+    ):
         return True
     return False
 
@@ -199,7 +205,9 @@ def generate_python_mutants(
             if op_type in cmp_swaps:
                 old_tok, new_tok, op_name, prio = cmp_swaps[op_type]
                 left_end = _byte_offset(starts, node.left.end_lineno, node.left.end_col_offset)
-                right_start = _byte_offset(starts, node.comparators[0].lineno, node.comparators[0].col_offset)
+                right_start = _byte_offset(
+                    starts, node.comparators[0].lineno, node.comparators[0].col_offset
+                )
                 between = source_bytes[left_end:right_start].decode("utf-8")
                 pos = between.find(old_tok)
                 if pos != -1:
@@ -354,9 +362,13 @@ def generate_python_mutants(
                 parent = parent_map.get(id(node))
                 if isinstance(parent, (ast.Compare, ast.BinOp, ast.Return, ast.Subscript)):
                     if node.value == 0:
-                        emit(node, s_b, e_b, "1", "const_off_by_one", 6, "Mutated integer `0` to `1`")
+                        emit(
+                            node, s_b, e_b, "1", "const_off_by_one", 6, "Mutated integer `0` to `1`"
+                        )
                     elif node.value == 1:
-                        emit(node, s_b, e_b, "0", "const_off_by_one", 6, "Mutated integer `1` to `0`")
+                        emit(
+                            node, s_b, e_b, "0", "const_off_by_one", 6, "Mutated integer `1` to `0`"
+                        )
 
     return mutants
 
@@ -384,7 +396,12 @@ def _code_mask(source: str, language: Language) -> list[bool]:
             mask[i + 1] = False
             i += 2
             while i < n and depth > 0:
-                if language == Language.RUST and source[i] == "/" and i + 1 < n and source[i + 1] == "*":
+                if (
+                    language == Language.RUST
+                    and source[i] == "/"
+                    and i + 1 < n
+                    and source[i + 1] == "*"
+                ):
                     depth += 1
                     mask[i] = False
                     mask[i + 1] = False
@@ -401,7 +418,11 @@ def _code_mask(source: str, language: Language) -> list[bool]:
             continue
 
         # Rust raw string r#"..."# or r"..."
-        if language == Language.RUST and ch == "r" and (i == 0 or not (source[i - 1].isalnum() or source[i - 1] == "_")):
+        if (
+            language == Language.RUST
+            and ch == "r"
+            and (i == 0 or not (source[i - 1].isalnum() or source[i - 1] == "_"))
+        ):
             j = i + 1
             hashes = 0
             while j < n and source[j] == "#":
@@ -537,7 +558,11 @@ def generate_token_mutants(
 
         for pattern, repl, op_name, prio, desc in rules:
             # Skip ===/!== rules for Go/Rust
-            if op_name == "equality_flip" and "===" in (pattern.pattern + repl) and language in (Language.GO, Language.RUST):
+            if (
+                op_name == "equality_flip"
+                and "===" in (pattern.pattern + repl)
+                and language in (Language.GO, Language.RUST)
+            ):
                 continue
             for m in pattern.finditer(raw_line):
                 abs_s = line_start + m.start()
@@ -640,7 +665,9 @@ def generate_mutants(
         if fd.language == Language.PYTHON:
             all_candidates.extend(generate_python_mutants(fd.path, source, fd.added_lines))
         else:
-            all_candidates.extend(generate_token_mutants(fd.path, source, fd.language, fd.added_lines))
+            all_candidates.extend(
+                generate_token_mutants(fd.path, source, fd.language, fd.added_lines)
+            )
 
     total = len(all_candidates)
     selected = _select_diverse_mutants(all_candidates, max_mutants)

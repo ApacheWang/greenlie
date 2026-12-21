@@ -173,9 +173,7 @@ class CheckReport:
             "fallback_note": self.fallback_note,
             "test_cmd": self.test_cmd,
             "baseline_duration_sec": (
-                None
-                if self.baseline_duration_sec is None
-                else round(self.baseline_duration_sec, 3)
+                None if self.baseline_duration_sec is None else round(self.baseline_duration_sec, 3)
             ),
             "duration_sec": round(self.duration_sec, 3),
             "summary": {

@@ -89,7 +89,9 @@ def test_truth_score_is_100_when_zero_evaluable_mutants() -> None:
         files_changed=[],
         slop_findings=[],
         results=[
-            MutantResult(_sample_mutant("M1"), MutantStatus.INCOMPILABLE, 0.1, "go test", "build failed"),
+            MutantResult(
+                _sample_mutant("M1"), MutantStatus.INCOMPILABLE, 0.1, "go test", "build failed"
+            ),
         ],
         total_candidates=1,
         capped_at=30,
@@ -106,7 +108,9 @@ def test_history_report_aggregates_truth_score_and_serializes() -> None:
         rows=[
             CommitAuditRow("aaa1111", "feat: discount", "2026-12-20", 50.0, 2, 2, 1, 0, "AUDITED"),
             CommitAuditRow("bbb2222", "fix: clamp", "2026-12-21", 100.0, 4, 0, 0, 0, "AUDITED"),
-            CommitAuditRow("ccc3333", "chore: broken", "2026-12-21", 100.0, 0, 0, 0, 0, "BASELINE_FAILED"),
+            CommitAuditRow(
+                "ccc3333", "chore: broken", "2026-12-21", 100.0, 0, 0, 0, 0, "BASELINE_FAILED"
+            ),
         ],
         duration_sec=4.2,
     )

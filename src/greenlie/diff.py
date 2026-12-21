@@ -268,7 +268,9 @@ def _diff_for_commit(repo_root: Path, sha: str) -> list[FileDiff]:
     return parse_unified_diff(res.stdout)
 
 
-def _find_latest_source_commit(repo_root: Path, max_walk: int = 10) -> tuple[str, str, list[FileDiff]] | None:
+def _find_latest_source_commit(
+    repo_root: Path, max_walk: int = 10
+) -> tuple[str, str, list[FileDiff]] | None:
     log_res = _run_git(repo_root, ["log", f"-n{max_walk}", "--format=%H\t%s"])
     if log_res.returncode != 0 or not log_res.stdout.strip():
         return None

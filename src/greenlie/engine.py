@@ -29,7 +29,9 @@ class BaselineFailureError(RuntimeError):
         super().__init__(f"Baseline test suite failed for `{test_cmd}`:\n{output}")
 
 
-def _resolve_commit_sha(repo_root: Path, diff_target: str, explicit_commit: str | None) -> str | None:
+def _resolve_commit_sha(
+    repo_root: Path, diff_target: str, explicit_commit: str | None
+) -> str | None:
     if explicit_commit:
         return explicit_commit
     if diff_target.startswith("HEAD:"):
@@ -89,7 +91,7 @@ def run_check(
 
     if not test_cmd:
         raise RuntimeError(
-            "Could not auto-detect a test command. Pass `--cmd \"<test command>\"` explicitly."
+            'Could not auto-detect a test command. Pass `--cmd "<test command>"` explicitly.'
         )
 
     # Run clean baseline inside an isolated shadow sandbox

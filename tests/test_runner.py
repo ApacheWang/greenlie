@@ -43,12 +43,31 @@ def test_detect_test_command_across_ecosystems(tmp_path: Path) -> None:
 
 
 def test_classify_failure_distinguishes_compile_errors_from_real_kills() -> None:
-    assert classify_failure(Language.PYTHON, 1, "SyntaxError: invalid syntax") == MutantStatus.INCOMPILABLE
-    assert classify_failure(Language.TYPESCRIPT, 1, "src/a.ts(4,2): error TS2322: Type") == MutantStatus.INCOMPILABLE
-    assert classify_failure(Language.RUST, 101, "error[E0308]: mismatched types") == MutantStatus.INCOMPILABLE
-    assert classify_failure(Language.GO, 2, "# pkg\n./a.go:4:2: undefined: foo\nFAIL\tpkg [build failed]") == MutantStatus.INCOMPILABLE
-    assert classify_failure(Language.PYTHON, 1, "AssertionError: assert 10 == 20") == MutantStatus.KILLED
-    assert classify_failure(Language.RUST, 101, "test tests::works ... FAILED") == MutantStatus.KILLED
+    assert (
+        classify_failure(Language.PYTHON, 1, "SyntaxError: invalid syntax")
+        == MutantStatus.INCOMPILABLE
+    )
+    assert (
+        classify_failure(Language.TYPESCRIPT, 1, "src/a.ts(4,2): error TS2322: Type")
+        == MutantStatus.INCOMPILABLE
+    )
+    assert (
+        classify_failure(Language.RUST, 101, "error[E0308]: mismatched types")
+        == MutantStatus.INCOMPILABLE
+    )
+    assert (
+        classify_failure(
+            Language.GO, 2, "# pkg\n./a.go:4:2: undefined: foo\nFAIL\tpkg [build failed]"
+        )
+        == MutantStatus.INCOMPILABLE
+    )
+    assert (
+        classify_failure(Language.PYTHON, 1, "AssertionError: assert 10 == 20")
+        == MutantStatus.KILLED
+    )
+    assert (
+        classify_failure(Language.RUST, 101, "test tests::works ... FAILED") == MutantStatus.KILLED
+    )
 
 
 def test_evaluate_mutants_parallel_killed_survived_and_timeout(tmp_path: Path) -> None:
@@ -132,7 +151,9 @@ def test_basic():
 def test_evaluate_mutants_real_nodejs_runner(tmp_path: Path) -> None:
     repo = tmp_path / "jsproj"
     repo.mkdir()
-    (repo / "package.json").write_text('{"type":"module","scripts":{"test":"node --test"}}', encoding="utf-8")
+    (repo / "package.json").write_text(
+        '{"type":"module","scripts":{"test":"node --test"}}', encoding="utf-8"
+    )
     (repo / "math.js").write_text(
         "export function clamp(x, limit) {\n  if (x <= limit) return x;\n  return limit;\n}\n",
         encoding="utf-8",

@@ -35,7 +35,9 @@ def test_shadow_sandbox_isolates_mutations_and_protects_linked_deps(tmp_path: Pa
         # Real repo remains untouched
         assert "a + b" in (repo / "calc.py").read_text(encoding="utf-8")
         # Linked node_modules should be accessible either via link or NODE_PATH
-        assert (sb.root / "node_modules" / "pkg" / "sentinel.txt").exists() or "NODE_PATH" in sb.env_overrides
+        assert (
+            sb.root / "node_modules" / "pkg" / "sentinel.txt"
+        ).exists() or "NODE_PATH" in sb.env_overrides
         sb_root_path = sb.root
 
     # Sandbox deleted, AND real node_modules sentinel MUST still be intact!

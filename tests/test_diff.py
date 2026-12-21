@@ -128,7 +128,9 @@ def test_collect_diff_dirty_staged_commit_and_clean_head_fallback(tmp_path: Path
     assert diffs[0].added_lines == frozenset({1, 2})
 
     # 2) Dirty working tree + untracked file
-    (repo / "calc.py").write_text("def inc(x):\n    if x < 0:\n        return 0\n    return x + 1\n", encoding="utf-8")
+    (repo / "calc.py").write_text(
+        "def inc(x):\n    if x < 0:\n        return 0\n    return x + 1\n", encoding="utf-8"
+    )
     (repo / "new_mod.py").write_text("def double(n):\n    return n * 2\n", encoding="utf-8")
     target2, diffs2, note2 = collect_diff(repo)
     assert target2 == "working-tree"

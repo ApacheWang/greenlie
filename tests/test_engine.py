@@ -96,7 +96,9 @@ def test_engine_raises_on_baseline_failure(tmp_path: Path) -> None:
 
 def test_audit_history_scans_commits_without_mutating_dirty_worktree(tmp_path: Path) -> None:
     repo = _make_git_repo(tmp_path)
-    (repo / "calc.py").write_text("def f(x):\n    if x <= 5:\n        return 0\n    return x\n", encoding="utf-8")
+    (repo / "calc.py").write_text(
+        "def f(x):\n    if x <= 5:\n        return 0\n    return x\n", encoding="utf-8"
+    )
     (repo / "test_calc.py").write_text(
         "from calc import f\n\ndef test_f():\n    assert f(2) == 0\n    assert f(10) == 10\n",
         encoding="utf-8",
@@ -118,7 +120,9 @@ def test_audit_history_scans_commits_without_mutating_dirty_worktree(tmp_path: P
     # Add an uncommitted dirty edit that MUST survive audit_history untouched!
     (repo / "dirty_note.txt").write_text("KEEP_ME", encoding="utf-8")
 
-    hist = run_audit_history(repo, last=2, cmd=f'"{sys.executable}" -m pytest -x -q', max_mutants=10, jobs=2)
+    hist = run_audit_history(
+        repo, last=2, cmd=f'"{sys.executable}" -m pytest -x -q', max_mutants=10, jobs=2
+    )
     assert len(hist.rows) == 2
     assert all(r.status == "AUDITED" for r in hist.rows)
     assert (repo / "dirty_note.txt").read_text(encoding="utf-8") == "KEEP_ME"

@@ -149,12 +149,24 @@ def _extract_patched_symbols(fn: ast.FunctionDef | ast.AsyncFunctionDef) -> list
         name = _call_name(node)
         dotted = _full_call_dotted(node)
         if name == "patch" or dotted.endswith(".patch"):
-            if node.args and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str):
+            if (
+                node.args
+                and isinstance(node.args[0], ast.Constant)
+                and isinstance(node.args[0].value, str)
+            ):
                 patched.append((node.lineno, node.args[0].value))
         elif dotted.endswith(".patch.object") or name == "setattr":
-            if len(node.args) >= 2 and isinstance(node.args[1], ast.Constant) and isinstance(node.args[1].value, str):
+            if (
+                len(node.args) >= 2
+                and isinstance(node.args[1], ast.Constant)
+                and isinstance(node.args[1].value, str)
+            ):
                 patched.append((node.lineno, node.args[1].value))
-            elif len(node.args) >= 1 and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str):
+            elif (
+                len(node.args) >= 1
+                and isinstance(node.args[0], ast.Constant)
+                and isinstance(node.args[0].value, str)
+            ):
                 patched.append((node.lineno, node.args[0].value))
     return patched
 
@@ -233,7 +245,10 @@ def _audit_python_test_file(
                     )
 
         # Skip assertion checks if the test unconditionally skips
-        if any(f.rule_id == "GL-SLOP-004" and f.symbol == node.name and "skip" in f.message.lower() for f in findings):
+        if any(
+            f.rule_id == "GL-SLOP-004" and f.symbol == node.name and "skip" in f.message.lower()
+            for f in findings
+        ):
             continue
 
         # GL-SLOP-001: Assertion-free test
@@ -299,7 +314,9 @@ def _audit_python_test_file(
     return findings
 
 
-def _audit_python_prod_swallowed(path: str, source: str, added_lines: frozenset[int]) -> list[SlopFinding]:
+def _audit_python_prod_swallowed(
+    path: str, source: str, added_lines: frozenset[int]
+) -> list[SlopFinding]:
     try:
         tree = ast.parse(source)
     except SyntaxError:

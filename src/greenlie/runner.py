@@ -16,9 +16,7 @@ from greenlie.models import FileDiff, Language, Mutant, MutantResult, MutantStat
 from greenlie.sandbox import create_shadow_sandbox
 
 _COMPILE_ERROR_PATTERNS: dict[Language, tuple[re.Pattern[str], ...]] = {
-    Language.PYTHON: (
-        re.compile(r"\b(?:SyntaxError|IndentationError|TabError)\b"),
-    ),
+    Language.PYTHON: (re.compile(r"\b(?:SyntaxError|IndentationError|TabError)\b"),),
     Language.TYPESCRIPT: (
         re.compile(r"\berror TS\d{4}:"),
         re.compile(r"\bSyntaxError\b"),
@@ -89,7 +87,9 @@ def detect_test_command(repo_root: Path, diffs: list[FileDiff]) -> str | None:
         return "go test -failfast ./..."
 
     # Rust
-    if (repo_root / "Cargo.toml").is_file() and (Language.RUST in changed_langs or not changed_langs):
+    if (repo_root / "Cargo.toml").is_file() and (
+        Language.RUST in changed_langs or not changed_langs
+    ):
         return "cargo test"
 
     # Fallback: if any .py files exist in repo
