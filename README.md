@@ -3,6 +3,7 @@
 > **Your AI coding agent wrote 40 passing tests. Break the code — do they still pass?**
 
 [![CI](https://github.com/ApacheWang/greenlie/actions/workflows/ci.yml/badge.svg)](https://github.com/ApacheWang/greenlie/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/greenlie.svg)](https://pypi.org/project/greenlie/)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0%20(stdlib)-10b981.svg)](#why-greenlie)
 [![Live Demo](https://img.shields.io/badge/live%20demo-interactive%20autopsy-ef4444.svg)](https://apachewang.github.io/greenlie/)
@@ -22,8 +23,10 @@
 ## See It Catch Fake-Green Tests in 10 Seconds
 
 ```bash
-pip install git+https://github.com/ApacheWang/greenlie.git
+pip install greenlie
 greenlie demo
+# or run with zero install via uv:
+uvx greenlie demo
 ```
 
 ```text
