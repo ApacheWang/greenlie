@@ -1,0 +1,66 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "greenlie"
+version = "0.1.0"
+description = "Catch green lies in AI-written tests — diff-scoped shadow-sandbox mutation verifier, static test-slop auditor & closed-loop Agent Skill."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [
+  {name = "ApacheWang", email = "bc15575202581@gmail.com"},
+]
+keywords = [
+  "testing",
+  "mutation-testing",
+  "ai-coding",
+  "claude-code",
+  "codex",
+  "agent-skill",
+  "pytest",
+  "code-quality",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Quality Assurance",
+  "Topic :: Software Development :: Testing",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/ApacheWang/greenlie"
+Repository = "https://github.com/ApacheWang/greenlie"
+"Live Demo" = "https://apachewang.github.io/greenlie/"
+Issues = "https://github.com/ApacheWang/greenlie/issues"
+
+[project.scripts]
+greenlie = "greenlie.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B"]
+ignore = ["E501"]
