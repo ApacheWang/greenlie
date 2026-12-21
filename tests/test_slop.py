@@ -152,4 +152,46 @@ def test_guarded_skip():
         tmp_path,
         [FileDiff("src/big.py", Language.PYTHON, False, frozenset(range(1, 13)), 0, 12)],
     )
+    # Check GL-SLOP-005 on untested 12-line prod diff
+    findings_untested = audit_test_slop(
+        tmp_path,
+        [FileDiff("src/big.py", Language.PYTHON, False, frozenset(range(1, 13)), 0, 12)],
+    )
     assert any(f.rule_id == "GL-SLOP-005" for f in findings_untested)
+
+
+def test_helper_delegation_and_invalid_escape_have_zero_false_positives_or_warnings(
+    tmp_path: Path,
+) -> None:
+    import warnings
+
+    (tmp_path / "tests").mkdir()
+    py_test = tmp_path / "tests" / "test_delegated.py"
+    py_test.write_text(
+        """PATTERN = "\\d+"
+
+class TestFloat8:
+    def _test_impl(self, val):
+        assert val > 0
+
+    def test_delegates_to_helper(self):
+        self._test_impl(42)
+
+    def _empty_helper(self):
+        return 1
+
+    def test_delegates_to_empty_helper(self):
+        self._empty_helper()
+""",
+        encoding="utf-8",
+    )
+    diffs = [
+        FileDiff("tests/test_delegated.py", Language.PYTHON, True, frozenset(range(1, 16)), 0, 15)
+    ]
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        findings = audit_test_slop(tmp_path, diffs)
+
+    assert not [w for w in caught if issubclass(w.category, SyntaxWarning)]
+    slop1 = [f for f in findings if f.rule_id == "GL-SLOP-001"]
+    assert [f.symbol for f in slop1] == ["test_delegates_to_empty_helper"]

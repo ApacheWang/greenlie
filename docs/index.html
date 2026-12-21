@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>greenlie — Catch Green Lies in AI-Written Tests (Live Interactive Autopsy)</title>
+<style>
+:root{--bg:#070b14;--panel:#0f172a;--panel2:#111c33;--border:#1e293b;--text:#f8fafc;--muted:#94a3b8;--red:#ef4444;--green:#10b981;--amber:#f59e0b;--blue:#38bdf8}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -100px,#132242 0%,var(--bg) 60%);color:var(--text);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1020px;margin:0 auto;padding:36px 20px 72px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:28px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:-.02em}
+.dot{width:12px;height:12px;border-radius:999px;background:var(--green);box-shadow:0 0 14px var(--green)}
+.navlinks{display:flex;gap:16px;font-size:13px;font-weight:600}
+.headline{text-align:center;max-width:780px;margin:0 auto 28px}
+.headline h1{font-size:clamp(28px,4.6vw,44px);line-height:1.12;margin:0 0 12px;letter-spacing:-.03em}
+.headline h1 em{font-style:normal;color:var(--red)}
+.headline p{margin:0;color:var(--muted);font-size:16px}
+.install{display:flex;align-items:center;justify-content:center;gap:10px;margin:22px auto 34px;flex-wrap:wrap}
+.cmdbox{display:flex;align-items:center;gap:10px;background:#050811;border:1px solid #26344d;border-radius:10px;padding:10px 14px;font:13.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:#e2e8f0}
+.copybtn{background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:7px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer}
+.copybtn:hover{background:#334155}
+.modebar{display:flex;justify-content:center;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+.modebtn{background:var(--panel);color:var(--muted);border:1px solid var(--border);border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:700;font-size:13.5px;transition:all .15s}
+.modebtn.active-red{background:rgba(239,68,68,.15);color:#fecaca;border-color:#ef4444}
+.modebtn.active-green{background:rgba(16,185,129,.15);color:#a7f3d0;border-color:#10b981}
+.hero{display:grid;grid-template-columns:156px 1fr;gap:24px;align-items:center;background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:22px 24px;margin-bottom:18px}
+@media(max-width:660px){.hero{grid-template-columns:1fr;text-align:center}}
+.gauge{position:relative;width:140px;height:140px;margin:0 auto}
+.gauge svg{transform:rotate(-90deg);width:140px;height:140px}
+.gauge .val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:27px}
+.gauge .sub{font-size:10.5px;font-weight:700;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.kpis{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 14px}
+.kpi{background:#09101f;border:1px solid var(--border);border-radius:10px;padding:8px 12px;min-width:108px}
+.kpi b{display:block;font-size:18px}.kpi span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.primarybtn{background:var(--green);color:#041510;border:0;border-radius:8px;padding:8px 14px;font-weight:800;font-size:13px;cursor:pointer}
+.primarybtn:hover{filter:brightness(1.08)}
+.toast{font-size:12px;color:var(--green);margin-left:10px;opacity:0;transition:opacity .2s}
+.toast.show{opacity:1}
+.tabs{display:flex;gap:8px;margin:18px 0 14px;flex-wrap:wrap}
+.tab{background:var(--panel);color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:6px 14px;cursor:pointer;font-size:12.5px;font-weight:700}
+.tab.active{background:#1e293b;color:var(--text);border-color:#475569}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.card.lie{border-left:4px solid var(--red)}.card.slop{border-left:4px solid var(--amber)}.card.killed{border-left:4px solid var(--green)}
+.card-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+.pill{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;letter-spacing:.04em}
+.pill-red{background:rgba(239,68,68,.18);color:#fca5a5}.pill-amber{background:rgba(245,158,11,.18);color:#fcd34d}.pill-green{background:rgba(16,185,129,.18);color:#6ee7b7}
+.loc{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:#f1f5f9}
+.tag{font-size:12px;color:var(--muted);background:#09101f;padding:2px 8px;border-radius:6px}
+.desc{margin:4px 0 8px;color:#cbd5e1;font-size:13.5px}
+.diff{margin:0;background:#050811;border:1px solid var(--border);border-radius:8px;padding:10px 12px;overflow-x:auto;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
+.d-del{color:#fca5a5}.d-add{color:#6ee7b7}
+.story{margin-top:34px;background:var(--panel2);border:1px solid var(--border);border-radius:16px;padding:22px 24px}
+.story h2{margin:0 0 8px;font-size:19px}
+.story p{margin:0 0 12px;color:#cbd5e1;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+footer{margin-top:36px;text-align:center;color:var(--muted);font-size:12.5px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand"><span class="dot"></span>greenlie <span style="font-weight:500;color:var(--muted);font-size:13px">v0.1.0</span></div>
+    <nav class="navlinks">
+      <a href="https://github.com/ApacheWang/greenlie">GitHub</a>
+      <a href="https://github.com/ApacheWang/greenlie/blob/main/SKILL.md">Agent Skill</a>
+      <a href="https://github.com/ApacheWang/greenlie/releases">Releases</a>
+    </nav>
+  </header>
+
+  <section class="headline">
+    <h1>Your AI wrote 40 passing tests.<br>Break the code &mdash; <em>do they still pass?</em></h1>
+    <p>Diff-scoped shadow-sandbox mutation verifier, &lt;1s static test-slop X-ray, and closed-loop Skill for Claude Code, Codex, Cursor, OpenCode &amp; Antigravity. Zero runtime dependencies.</p>
+    <div class="install">
+      <div class="cmdbox"><span id="installCmd">pip install greenlie &amp;&amp; greenlie demo</span><button class="copybtn" id="copyInstall">Copy</button></div>
+      <div class="cmdbox"><span id="skillCmd">greenlie install-skill</span><button class="copybtn" id="copySkill">Copy</button></div>
+    </div>
+  </section>
+
+  <div class="modebar">
+    <button class="modebtn active-red" id="btnBefore">1. Live Demo &mdash; AI Fake-Green Tests (56.2% Truth Score)</button>
+    <button class="modebtn" id="btnDogfood">2. Dogfooding Proof &mdash; greenlie on Itself (75% &rarr; 100%)</button>
+  </div>
+
+  <div id="viewPanel"></div>
+
+  <section class="story">
+    <h2>Real Dogfooding Receipt: greenlie Caught 4 Holes in Its Own Passing Suite</h2>
+    <p>Right after all 33 pytest tests in <code>greenlie</code> passed, we pointed <code>greenlie</code> at its own core modules (<code>models.py</code>, <code>diff.py</code>, <code>skill.py</code>). In 19.6 seconds it exposed 4 surviving mutations &mdash; including flipping <code>== SlopSeverity.HIGH</code> to <code>!= SlopSeverity.HIGH</code> and inverting <code>if target == "auto":</code> &mdash; where every test still stayed green. After adding 4 targeted assertions, Truth Score jumped from <b>75.0%</b> to <b>100.0% (20/20 killed)</b>.</p>
+    <table>
+      <thead><tr><th>Phase</th><th>Pytest Status</th><th>Truth Score</th><th>Killed / Evaluable</th><th>Green Lies</th><th>Runtime</th></tr></thead>
+      <tbody>
+        <tr><td>Before <code>greenlie</code></td><td style="color:#6ee7b7">33 / 33 PASSED</td><td style="color:#f59e0b;font-weight:700">75.0%</td><td>12 / 16</td><td style="color:#fca5a5;font-weight:700">4</td><td>19.6s</td></tr>
+        <tr><td>After Truth Loop</td><td style="color:#6ee7b7">33 / 33 PASSED</td><td style="color:#10b981;font-weight:700">100.0%</td><td>20 / 20</td><td style="color:#6ee7b7;font-weight:700">0</td><td>17.0s</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer>Zero-pollution shadow sandboxes &middot; Python AST + JS/TS/Go/Rust &middot; Built by <a href="https://github.com/ApacheWang">ApacheWang</a></footer>
+</div>
+<script>
+const SCENARIOS = {
+  before: {
+    title: "greenlie demo — AI-Written Pricing & Retry Tests",
+    meta: "Target: pricing.py + test_pricing.py · Pytest: 4/4 PASSED · Shadow Sandbox: 10.2s",
+    score: 56.2, accent: "#ef4444", lies: 7, killed: 9, slop: 2,
+    prompt: "GREENLIE_AUDIT: TRUTH_SCORE=56.2% GREEN_LIES=7 KILLED=9/16 SLOP_HIGH=2\n1. pricing.py:8 (boundary_flip): `if amount <= 100 and not is_vip:` -> `if amount < 100 and not is_vip:` still passed.\n2. pricing.py:17 (boundary_flip): `if retries < 0:` -> `if retries <= 0:` still passed.\n3. pricing.py:19 (boundary_flip): `if retries >= max_retries:` -> `if retries > max_retries:` still passed.\n4. GL-SLOP-002 test_pricing.py:11: test_apply_discount_smoke only asserts `is not None`.\n5. GL-SLOP-003 test_pricing.py:21: test_apply_discount_mocked_sut patches `apply_discount` itself.",
+    cards: [
+      {cat:"lie", pill:"GREEN LIE", cls:"pill-red", loc:"pricing.py:8", tag:"boundary_flip", desc:"Mutated `<=` to `<` — ALL 4 pytest tests STILL passed.", del:"if amount <= 100 and not is_vip:", add:"if amount < 100 and not is_vip:"},
+      {cat:"lie", pill:"GREEN LIE", cls:"pill-red", loc:"pricing.py:6", tag:"bool_literal_flip", desc:"Flipped default arg `is_vip: bool = False` to `True` — ALL 4 tests STILL passed.", del:"def apply_discount(amount: int, tier: str, is_vip: bool = False) -> int:", add:"def apply_discount(amount: int, tier: str, is_vip: bool = True) -> int:"},
+      {cat:"lie", pill:"GREEN LIE", cls:"pill-red", loc:"pricing.py:17", tag:"boundary_flip", desc:"Mutated `<` to `<=` — negative retry boundary never asserted.", del:"if retries < 0:", add:"if retries <= 0:"},
+      {cat:"lie", pill:"GREEN LIE", cls:"pill-red", loc:"pricing.py:19", tag:"boundary_flip", desc:"Mutated `>=` to `>` — upper retry clamp never asserted.", del:"if retries >= max_retries:", add:"if retries > max_retries:"},
+      {cat:"slop", pill:"GL-SLOP-002", cls:"pill-amber", loc:"test_pricing.py:11", tag:"test_apply_discount_smoke", desc:"Hollow assertion: test only checks `assert result is not None` without verifying values.", del:"assert result is not None", add:"assert result == 100  # verify undiscounted boundary"},
+      {cat:"slop", pill:"GL-SLOP-003", cls:"pill-amber", loc:"test_pricing.py:21", tag:"test_apply_discount_mocked_sut", desc:"Self-confirming mock: patches modified production symbol `apply_discount` instead of executing it.", del:'with patch("pricing.apply_discount", return_value=75) as fake:', add:'assert apply_discount(100, "gold", is_vip=True) == 75'},
+      {cat:"killed", pill:"KILLED", cls:"pill-green", loc:"pricing.py:11", tag:"arith_flip", desc:"Mutated `amount - 25` to `amount + 25` — caught by test_apply_discount_gold_happy_path.", del:"return max(0, amount - 25)", add:"return max(0, amount + 25)"}
+    ]
+  },
+  dogfood: {
+    title: "Dogfooding Proof — greenlie Auditing Its Own Core",
+    meta: "Target: models.py, diff.py, skill.py · Before: 75.0% (4 lies) → After: 100.0% (20/20 killed) · 17.0s",
+    score: 100.0, accent: "#10b981", lies: 0, killed: 20, slop: 0,
+    prompt: "GREENLIE_AUDIT: TRUTH_SCORE=100.0% GREEN_LIES=0 KILLED=20/20 SLOP_HIGH=0\nSTATUS: PASS — All diff mutations killed and zero high-severity test slop.",
+    cards: [
+      {cat:"killed", pill:"FIXED & KILLED", cls:"pill-green", loc:"src/greenlie/models.py:167", tag:"equality_flip", desc:"Previously survived when tests had 1 HIGH + 1 MEDIUM finding (symmetric 1==1). Fixed with asymmetric fixture (1 HIGH + 2 non-HIGH).", del:"return sum(1 for f in self.slop_findings if f.severity == SlopSeverity.HIGH)", add:"return sum(1 for f in self.slop_findings if f.severity != SlopSeverity.HIGH)"},
+      {cat:"killed", pill:"FIXED & KILLED", cls:"pill-green", loc:"src/greenlie/skill.py:80", tag:"equality_flip", desc:"Previously survived because tests only checked `auto` with `project=True`. Fixed by testing home auto-detection.", del:'if target == "auto":', add:'if target != "auto":'},
+      {cat:"killed", pill:"FIXED & KILLED", cls:"pill-green", loc:"src/greenlie/diff.py:128", tag:"boundary_flip", desc:"Previously survived because Rust test fixture lacked a trailing `/` line. Fixed with trailing `/` boundary case.", del:'if not in_str and ch == "/" and i + 1 < len(line) and line[i + 1] == "/":', add:'if not in_str and ch == "/" and i + 1 <= len(line) and line[i + 1] == "/":'},
+      {cat:"killed", pill:"FIXED & KILLED", cls:"pill-green", loc:"src/greenlie/diff.py:132", tag:"equality_flip", desc:"Previously survived because Rust test fixture had no escaped `\\\"` quote inside string. Fixed with escaped-quote test.", del:'elif ch == "\\\\" and in_str:', add:'elif ch != "\\\\" and in_str:'}
+    ]
+  }
+};
+
+function render(key) {
+  const s = SCENARIOS[key];
+  const r = 54, circ = 2 * Math.PI * r, off = circ * (1 - s.score / 100);
+  const cards = s.cards.map(c => `
+    <article class="card ${c.cat}" data-cat="${c.cat}">
+      <div class="card-head"><span class="pill ${c.cls}">${c.pill}</span><code class="loc">${c.loc}</code><span class="tag">${c.tag}</span></div>
+      <p class="desc">${c.desc}</p>
+      <pre class="diff"><span class="d-del">- ${c.del.replace(/</g,"&lt;")}</span>\n<span class="d-add">+ ${c.add.replace(/</g,"&lt;")}</span></pre>
+    </article>`).join("");
+  document.getElementById("viewPanel").innerHTML = `
+    <section class="hero">
+      <div class="gauge">
+        <svg viewBox="0 0 140 140">
+          <circle cx="70" cy="70" r="${r}" fill="none" stroke="#1e293b" stroke-width="11"/>
+          <circle cx="70" cy="70" r="${r}" fill="none" stroke="${s.accent}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}"/>
+        </svg>
+        <div class="val" style="color:${s.accent}">${s.score.toFixed(1)}%<span class="sub">Truth Score</span></div>
+      </div>
+      <div>
+        <h2 style="margin:0 0 4px;font-size:20px">${s.title}</h2>
+        <p style="margin:0;color:var(--muted);font-size:13px">${s.meta}</p>
+        <div class="kpis">
+          <div class="kpi"><b style="color:var(--red)">${s.lies}</b><span>Green Lies</span></div>
+          <div class="kpi"><b style="color:var(--green)">${s.killed}</b><span>Killed</span></div>
+          <div class="kpi"><b style="color:var(--amber)">${s.slop}</b><span>Test Slop</span></div>
+        </div>
+        <button class="primarybtn" id="copyPrompt">Copy Agent Fix Prompt</button><span class="toast" id="pToast">Copied!</span>
+      </div>
+    </section>
+    <div class="tabs">
+      <button class="tab active" data-f="all">All (${s.cards.length})</button>
+      <button class="tab" data-f="lie">Green Lies</button>
+      <button class="tab" data-f="slop">Test Slop</button>
+      <button class="tab" data-f="killed">Killed</button>
+    </div>
+    <div>${cards}</div>`;
+  document.getElementById("copyPrompt").onclick = async () => {
+    try { await navigator.clipboard.writeText(s.prompt); const t = document.getElementById("pToast"); t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 1600); } catch {}
+  };
+  document.querySelectorAll(".tab").forEach(btn => btn.onclick = () => {
+    document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const f = btn.dataset.f;
+    document.querySelectorAll(".card").forEach(c => c.classList.toggle("hidden", f !== "all" && c.dataset.cat !== f));
+  });
+}
+
+const b1 = document.getElementById("btnBefore"), b2 = document.getElementById("btnDogfood");
+b1.onclick = () => { b1.className = "modebtn active-red"; b2.className = "modebtn"; render("before"); };
+b2.onclick = () => { b2.className = "modebtn active-green"; b1.className = "modebtn"; render("dogfood"); };
+document.getElementById("copyInstall").onclick = () => navigator.clipboard?.writeText(document.getElementById("installCmd").textContent);
+document.getElementById("copySkill").onclick = () => navigator.clipboard?.writeText(document.getElementById("skillCmd").textContent);
+render("before");
+</script>
+</body>
+</html>

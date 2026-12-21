@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 import re
+import warnings
 from pathlib import Path
 
 from greenlie.diff import find_rust_test_lines
@@ -111,10 +112,18 @@ def _is_hollow_assert(node: ast.Assert) -> bool:
     return False
 
 
+def _safe_ast_parse(source: str) -> ast.Module | None:
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", SyntaxWarning)
+        try:
+            return ast.parse(source)
+        except SyntaxError:
+            return None
+
+
 def _extract_modified_python_symbols(source: str, added_lines: frozenset[int]) -> set[str]:
-    try:
-        tree = ast.parse(source)
-    except SyntaxError:
+    tree = _safe_ast_parse(source)
+    if tree is None:
         return set()
     syms: set[str] = set()
     for node in ast.walk(tree):
@@ -171,17 +180,88 @@ def _extract_patched_symbols(fn: ast.FunctionDef | ast.AsyncFunctionDef) -> list
     return patched
 
 
+_GENERIC_MOCK_NAMES = frozenset(
+    {
+        "__init__",
+        "forward",
+        "run",
+        "main",
+        "load",
+        "save",
+        "get",
+        "set",
+        "call",
+        "open",
+        "close",
+        "read",
+        "write",
+        "init",
+        "setup",
+        "build",
+        "create",
+        "update",
+        "delete",
+        "parse",
+        "format",
+        "render",
+        "process",
+        "execute",
+        "handle",
+        "start",
+        "stop",
+        "train",
+        "eval",
+        "step",
+        "reset",
+    }
+)
+
+
+def _collect_verifying_helpers(tree: ast.Module) -> set[str]:
+    """Return names of functions/methods in the same file that assert (up to 3 call hops)."""
+    direct_verifiers: set[str] = set()
+    callees_by_fn: dict[str, set[str]] = {}
+    for node in ast.walk(tree):
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        has_verify = False
+        callees: set[str] = set()
+        for sub in ast.walk(node):
+            if isinstance(sub, ast.Assert):
+                has_verify = True
+            elif isinstance(sub, ast.Call):
+                if _is_assertion_call(sub):
+                    has_verify = True
+                cname = _call_name(sub)
+                if cname:
+                    callees.add(cname)
+        callees_by_fn[node.name] = callees
+        if has_verify:
+            direct_verifiers.add(node.name)
+
+    verifiers = set(direct_verifiers)
+    for _ in range(3):
+        added = False
+        for fn_name, callees in callees_by_fn.items():
+            if fn_name not in verifiers and (callees & verifiers):
+                verifiers.add(fn_name)
+                added = True
+        if not added:
+            break
+    return verifiers
+
+
 def _audit_python_test_file(
     path: str,
     source: str,
     added_lines: frozenset[int],
     prod_symbols: set[str],
 ) -> list[SlopFinding]:
-    try:
-        tree = ast.parse(source)
-    except SyntaxError:
+    tree = _safe_ast_parse(source)
+    if tree is None:
         return []
 
+    verifying_helpers = _collect_verifying_helpers(tree)
     findings: list[SlopFinding] = []
     for node in ast.walk(tree):
         if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -197,10 +277,15 @@ def _audit_python_test_file(
         verify_calls: list[ast.Call] = []
         swallowed_lines: list[int] = []
         direct_calls: set[str] = set()
+        referenced_names: set[str] = set()
 
         for sub in ast.walk(node):
             if isinstance(sub, ast.Assert):
                 asserts.append(sub)
+            elif isinstance(sub, ast.Name):
+                referenced_names.add(sub.id)
+            elif isinstance(sub, ast.Attribute):
+                referenced_names.add(sub.attr)
             elif isinstance(sub, ast.Call):
                 if _is_assertion_call(sub):
                     verify_calls.append(sub)
@@ -251,8 +336,11 @@ def _audit_python_test_file(
         ):
             continue
 
-        # GL-SLOP-001: Assertion-free test
-        if not asserts and not verify_calls:
+        # GL-SLOP-001: Assertion-free test (respecting direct calls & spawned callbacks to verifying helpers)
+        delegates_to_verifier = bool(
+            ((direct_calls | referenced_names) - {node.name}) & verifying_helpers
+        )
+        if not asserts and not verify_calls and not delegates_to_verifier:
             findings.append(
                 SlopFinding(
                     rule_id="GL-SLOP-001",
@@ -294,10 +382,14 @@ def _audit_python_test_file(
             )
 
         # GL-SLOP-003: Mocking the modified system under test itself
-        if prod_symbols:
+        if prod_symbols and len(prod_symbols) <= 60:
             for patch_line, target in _extract_patched_symbols(node):
                 leaf = target.rsplit(".", 1)[-1]
-                if leaf in prod_symbols and leaf not in direct_calls:
+                if (
+                    leaf in prod_symbols
+                    and leaf not in _GENERIC_MOCK_NAMES
+                    and leaf not in direct_calls
+                ):
                     findings.append(
                         SlopFinding(
                             rule_id="GL-SLOP-003",
@@ -317,9 +409,8 @@ def _audit_python_test_file(
 def _audit_python_prod_swallowed(
     path: str, source: str, added_lines: frozenset[int]
 ) -> list[SlopFinding]:
-    try:
-        tree = ast.parse(source)
-    except SyntaxError:
+    tree = _safe_ast_parse(source)
+    if tree is None:
         return []
     findings: list[SlopFinding] = []
     for node in ast.walk(tree):

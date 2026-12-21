@@ -57,7 +57,25 @@ def test_truth_score_excludes_incompilable_and_counts_timeout_as_killed() -> Non
                 symbol="test_smoke",
                 message="Test function has no assertions.",
                 suggestion="Add behavioral assertions checking outputs or exceptions.",
-            )
+            ),
+            SlopFinding(
+                rule_id="GL-SLOP-005",
+                severity=SlopSeverity.MEDIUM,
+                path="src/calc.py",
+                line=1,
+                symbol="diff",
+                message="Untested diff.",
+                suggestion="Add tests.",
+            ),
+            SlopFinding(
+                rule_id="GL-SLOP-005",
+                severity=SlopSeverity.INFO,
+                path="src/calc.py",
+                line=2,
+                symbol="scope-creep",
+                message="Minor churn.",
+                suggestion="Review.",
+            ),
         ],
         results=results,
         total_candidates=5,
@@ -70,6 +88,7 @@ def test_truth_score_excludes_incompilable_and_counts_timeout_as_killed() -> Non
     assert report.incompilable_count == 2
     assert report.evaluable_count == 3
     assert report.truth_score == 66.7
+    assert report.high_slop_count == 1
     assert len(report.green_lies) == 1
     assert report.green_lies[0].mutant.id == "M3"
 
@@ -77,7 +96,8 @@ def test_truth_score_excludes_incompilable_and_counts_timeout_as_killed() -> Non
     assert payload["summary"]["truth_score"] == 66.7
     assert payload["summary"]["green_lies"] == 1
     assert payload["summary"]["incompilable"] == 2
-    assert len(payload["slop_findings"]) == 1
+    assert payload["summary"]["slop_high"] == 1
+    assert len(payload["slop_findings"]) == 3
 
 
 def test_truth_score_is_100_when_zero_evaluable_mutants() -> None:

@@ -48,6 +48,14 @@ def test_classify_failure_distinguishes_compile_errors_from_real_kills() -> None
         == MutantStatus.INCOMPILABLE
     )
     assert (
+        classify_failure(
+            Language.PYTHON,
+            1,
+            '    MutantResult("M4", INCOMPILABLE, "SyntaxError")\nE   AssertionError: assert 1 == 2',
+        )
+        == MutantStatus.KILLED
+    )
+    assert (
         classify_failure(Language.TYPESCRIPT, 1, "src/a.ts(4,2): error TS2322: Type")
         == MutantStatus.INCOMPILABLE
     )

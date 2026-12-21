@@ -99,6 +99,10 @@ mod tests {
 
     #[test]
     fn works() {
+        // stray brace in comment } should not close mod tests
+        let escaped = "escaped quote \\\" and brace }";
+        let trailing_slash = 10 /
+            2;
         assert_eq!(clamp(5, 3), 3);
     }
 }
@@ -107,10 +111,10 @@ pub fn after() -> i32 { 1 }
 """
     test_lines = find_rust_test_lines(src)
     assert 2 not in test_lines
-    assert 15 not in test_lines
+    assert 19 not in test_lines
     assert 5 in test_lines
-    assert 11 in test_lines
-    assert 13 in test_lines
+    assert 15 in test_lines
+    assert 17 in test_lines
 
 
 def test_collect_diff_dirty_staged_commit_and_clean_head_fallback(tmp_path: Path) -> None:

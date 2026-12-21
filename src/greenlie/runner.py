@@ -16,7 +16,9 @@ from greenlie.models import FileDiff, Language, Mutant, MutantResult, MutantStat
 from greenlie.sandbox import create_shadow_sandbox
 
 _COMPILE_ERROR_PATTERNS: dict[Language, tuple[re.Pattern[str], ...]] = {
-    Language.PYTHON: (re.compile(r"\b(?:SyntaxError|IndentationError|TabError)\b"),),
+    Language.PYTHON: (
+        re.compile(r"^(?:E\s+)?(?:SyntaxError|IndentationError|TabError):", re.MULTILINE),
+    ),
     Language.TYPESCRIPT: (
         re.compile(r"\berror TS\d{4}:"),
         re.compile(r"\bSyntaxError\b"),

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 import re
+import warnings
 from collections import defaultdict
 from pathlib import Path
 
@@ -96,6 +97,15 @@ def _is_main_guard(node: ast.If) -> bool:
     return False
 
 
+def _safe_ast_parse(source: str) -> ast.Module | None:
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", SyntaxWarning)
+        try:
+            return ast.parse(source)
+        except SyntaxError:
+            return None
+
+
 def generate_python_mutants(
     path: str,
     source: str,
@@ -104,9 +114,8 @@ def generate_python_mutants(
     """Generate syntax-verified AST surgical mutants restricted to target_lines."""
     if not target_lines:
         return []
-    try:
-        tree = ast.parse(source)
-    except SyntaxError:
+    tree = _safe_ast_parse(source)
+    if tree is None:
         return []
 
     source_bytes = source.encode("utf-8")
@@ -137,9 +146,7 @@ def generate_python_mutants(
         mutated_src = _replace_byte_span(source_bytes, start_b, end_b, replacement)
         if mutated_src == source or mutated_src in seen_sources:
             return
-        try:
-            ast.parse(mutated_src)
-        except SyntaxError:
+        if _safe_ast_parse(mutated_src) is None:
             return
         lineno = getattr(node, "lineno", 1)
         col = getattr(node, "col_offset", 0)

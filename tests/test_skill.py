@@ -27,6 +27,13 @@ def test_install_skill_targets_and_dry_run(tmp_path: Path) -> None:
     assert len(cursor_files) == 1
     assert "alwaysApply:" in cursor_files[0].read_text(encoding="utf-8")
 
+    # Auto home detection installs into detected agent config dirs
+    auto_home = tmp_path / "auto_home"
+    (auto_home / ".codex").mkdir(parents=True)
+    auto_written = install_skill("auto", project=False, home_dir=auto_home, cwd=cwd, dry_run=False)
+    assert any(".codex" in str(p) for p in auto_written)
+    assert not any(".cursor" in str(p) for p in auto_written)
+
     # Project install
     proj_written = install_skill("auto", project=True, home_dir=home, cwd=cwd, dry_run=False)
     assert any(".agents" in str(p) for p in proj_written)
