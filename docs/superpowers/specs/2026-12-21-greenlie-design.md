@@ -25,8 +25,10 @@ AI coding agents (Claude Code, Codex, Cursor, OpenCode, Antigravity) routinely g
 
 Entrypoint: `greenlie` (`python -m greenlie`).
 
-### 2.1 `greenlie check [PATH]`
-Audits a git repository (default: current directory `.`).
+### 2.1 `greenlie [check] [PATH]`
+Audits a git repository (default: current directory `.`). Running bare `greenlie` with no subcommand invokes `check` automatically.
+
+**Zero-Friction Clean-Tree Auto-Fallback:** If the working tree has no uncommitted changes and neither `--staged`, `--base`, `--commit`, nor `--files` is passed, `greenlie check` automatically falls back to auditing the latest commit touching supported source files (walking back up to 10 commits from `HEAD`) and clearly displays the audited commit SHA and subject. This ensures every first-time user who runs `greenlie` inside any clean repo gets an immediate, verifiable audit on the first try.
 
 | Flag | Default | Meaning |
 |---|---|---|
@@ -40,7 +42,7 @@ Audits a git repository (default: current directory `.`).
 | `-j, --jobs <N>` | `min(4, cpu_count)` | Number of parallel shadow worker sandboxes. |
 | `--timeout <sec>` | Auto (`max(5, 4 * T_base)`) | Explicit per-mutant timeout override in seconds. |
 | `--min-score <pct>` | `100.0` | Minimum Truth Score (%) required for exit code `0` when testable mutants exist. |
-| `--format <fmt>` | `text` | Stdout format: `text`, `json`, `agent`, or `html`. |
+| `--format <fmt>` | `text` | Stdout format: `text`, `json`, `agent`, `pr-comment`, or `html`. |
 | `--html <file>` | `None` | Write self-contained `<80 KiB` interactive HTML Autopsy Report to `<file>`. |
 | `--json <file>` | `None` | Write machine-readable JSON report to `<file>`. |
 | `--no-slop-fail` | `False` | Report static Test-Slop findings without failing exit code if Truth Score passes. |
@@ -238,11 +240,12 @@ When candidate mutants exceed `--max-mutants`:
    - Every `SURVIVED` Green Lie with exact `- original` / `+ mutated` diff line so a human sees the hole in 2 seconds.
 2. **`agent` (AI Coding Agent Closed-Loop Format):** Ultra-compact, token-efficient markdown checklist designed specifically to be read by Claude Code / Codex / Cursor / Antigravity:
    - Exact file:line, exact mutation that survived, exact instruction (`Write a test assertion that fails when line X is changed from A to B and passes on the real code`), plus any `GL-SLOP-*` fixes needed.
-3. **`json`:** Deterministic structured schema suitable for CI gates, PR bots, and historical benchmarking.
-4. **`html` (`<80 KiB` Self-Contained Offline Autopsy Report):**
+3. **`pr-comment` (GitHub PR Proof Card — Viral Loop):** Clean GitHub-Flavored Markdown block with Truth Score status badge, killed/survived/slop counts, collapsible `<details>` listing any surviving Green Lies with diff snippets, and attribution footer linking to `ApacheWang/greenlie` so every PR comment organically showcases the tool.
+4. **`json`:** Deterministic structured schema suitable for CI gates, PR bots, and historical benchmarking.
+5. **`html` (`<80 KiB` Self-Contained Offline Autopsy Report):**
    - Zero external JS/CSS/CDN links; works offline by double-clicking.
    - Clean high-contrast dark/light editorial layout with Truth Score SVG ring gauge, summary KPI pills (`Truth Score`, `Green Lies`, `Killed`, `Test-Slop`), filterable tabs (`Green Lies`, `Test Slop`, `Killed Mutants`, `All`), side-by-side red/green mutated code cards, and a 1-click **"Copy Fix Prompt for AI Agent"** button.
-   - Also supports multi-commit `HistoryReport` leaderboard view for `audit-history`.
+   - Also supports multi-commit `HistoryReport` leaderboard view for `audit-history` and powers the live GitHub Pages showcase (`docs/index.html`).
 
 ### 5.7 Native Agent Skill & Installer (`skill.py` + root `SKILL.md`)
 - Root `SKILL.md` teaches any coding agent the exact 3-step Truth Loop:
